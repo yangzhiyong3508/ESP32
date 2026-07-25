@@ -1,78 +1,114 @@
-# EDOG ESP32-CAM 图传
+<div align="center">
 
-ESP32-CAM（**OV3660**）固件：本地 MJPEG 预览 + WebSocket 二进制 JPEG 推送到视觉 PC（供 EDOG / 软通动力通晓 RK2206 整机跟随使用）。
+# 📷 EDOG ESP32-CAM
 
-主仓库：[Edog_powered_by_rk2206](https://github.com/yangzhiyong3508/Edog_powered_by_rk2206)
+**轻量图传前端** · OV3660 · MJPEG · WebSocket JPEG
 
-## 功能
+[![ESP32](https://img.shields.io/badge/ESP32-CAM-000000?style=for-the-badge&logo=espressif&logoColor=white)](https://github.com/yangzhiyong3508/ESP32)
+[![Sensor](https://img.shields.io/badge/Sensor-OV3660-00C853?style=for-the-badge)](https://github.com/yangzhiyong3508/ESP32)
+[![Stream](https://img.shields.io/badge/Stream-WS%20%2B%20MJPEG-0298C3?style=for-the-badge)](https://github.com/yangzhiyong3508/ESP32)
 
-- HTTP 摄像头服务（控制页 + `:81/stream` MJPEG）
-- 后台任务：按目标 FPS 采集 JPEG，经 WebSocket 推到 `backendWsHost:8765`
-- `CAMERA_GRAB_LATEST`，减轻积压延迟
+<p><b>板子虽小，负责把世界实时送到视觉大脑。</b></p>
 
-## 硬件
+</div>
 
-- 板卡：ESP32-CAM 系列  
-- 传感器：OV3660（代码中有 PID 特殊处理）  
-- 供电建议 ≥ 1A，保证 Wi‑Fi 稳定  
+---
 
-## 工程文件
+## ✨ 特性
 
+| | 能力 |
+|:---:|:---|
+| 🌐 | HTTP 控制页 + `:81/stream` **MJPEG** 预览 |
+| 🚀 | 后台任务按目标 FPS 推 **WebSocket 二进制 JPEG** → PC:8765 |
+| ⏱️ | `CAMERA_GRAB_LATEST`，优先最新帧、降低积压 |
+
+```mermaid
+flowchart LR
+  SEN[OV3660] --> ESP[ESP32-CAM]
+  ESP -->|MJPEG :81| WEB[浏览器调试]
+  ESP -->|JPEG WS :8765| PC[DeepLearning]
+  PC --> APP[HarmonyOS App]
 ```
+
+---
+
+## 🧰 硬件
+
+- ESP32-CAM 模组  
+- 传感器：**OV3660**  
+- 供电建议 **≥ 1A**（Wi‑Fi 峰值电流别省）  
+
+---
+
+## 📁 文件
+
+```text
 ESP32/
-├── CameraWebServer.ino    # 主程序：WiFi + WS 上送
-├── app_httpd.cpp          # HTTP/MJPEG 服务
+├── CameraWebServer.ino   # WiFi + WS 上送
+├── app_httpd.cpp         # HTTP / MJPEG
 ├── camera_pins.h
 ├── board_config.h
 └── camera_index.h
 ```
 
-## 配置（烧录前必改）
+---
 
-在 `CameraWebServer.ino` 中填写：
+## ⚙️ 烧录前配置
+
+编辑 `CameraWebServer.ino`：
 
 ```cpp
 const char *ssid = "YOUR_WIFI_SSID";
 const char *password = "YOUR_WIFI_PASSWORD";
-const char *backendWsHost = "YOUR_PC_LAN_IP";  // 跑 detect_from_rk3568.py 的电脑
+const char *backendWsHost = "YOUR_PC_LAN_IP";  // 跑视觉的电脑
 const uint16_t backendWsPort = 8765;
-const uint8_t backendTargetFps = 12;           // 建议 8~15，勿盲目 30
+const uint8_t backendTargetFps = 12;           // 建议 8~15
 ```
 
-建议画质（稳优先）：
+### 推荐画质（稳 > 炫）
 
-- `FRAMESIZE_QVGA` 或 `FRAMESIZE_VGA`
-- `jpeg_quality` 约 16–20  
-- 正式跟随时 **不要** 同时开浏览器 MJPEG 满速拉流  
+| 参数 | 建议 |
+|------|------|
+| 分辨率 | QVGA / VGA |
+| JPEG quality | 16–20 |
+| 跟随模式 | 关掉多余浏览器 MJPEG 满速拉流 |
 
-## 编译与烧录
+---
 
-1. 安装 Arduino IDE 或 PlatformIO  
-2. 安装 `esp32` 板支持包  
-3. 选择对应 CAM 板型与端口  
-4. 编译上传，串口 115200 查看 IP 与 `[Backend]` 日志  
+## 🔥 编译烧录
 
-浏览器访问：`http://<cam-ip>/`  
-推流目标：`ws://<pc-ip>:8765/`
+1. Arduino IDE / PlatformIO + esp32 板包  
+2. 选对 CAM 板型与 COM 口  
+3. 上传后串口 **115200** 看 IP 与 `[Backend]` 日志  
 
-## 与视觉端对接
+- 预览：`http://<cam-ip>/`  
+- 推流：`ws://<pc-ip>:8765/`  
 
-PC 运行 [DeepLearning](https://github.com/yangzhiyong3508/DeepLearning) 的：
+PC 侧：
 
 ```bash
-python detect_from_rk3568.py
+python detect_from_rk3568.py   # DeepLearning 仓库
 ```
 
-- 收流：`8765`  
-- 转发给 App：`8766`  
+---
 
-## 安全
+## 🔒 安全
 
-- 仓库内 WiFi 密码仅为占位符，请本地修改，勿把真实 SSID/密码 push 回公开仓  
-- 可用 `wifi_secrets.h`（已在 `.gitignore` 思路中预留）做本地覆盖  
+仓库内 WiFi 仅为占位符。真实密码请只放本地，勿 push 到公开仓。
 
-## 相关仓库
+---
 
-- 视觉：[DeepLearning](https://github.com/yangzhiyong3508/DeepLearning)  
-- App：[Application](https://github.com/yangzhiyong3508/Application)  
-- 固件：[edog_project_docker](https://github.com/yangzhiyong3508/edog_project_docker)  
+## 🔗 相关仓库
+
+| 端 | 链接 |
+|----|------|
+| 主仓 | [Edog_powered_by_rk2206](https://github.com/yangzhiyong3508/Edog_powered_by_rk2206) |
+| 视觉 | [DeepLearning](https://github.com/yangzhiyong3508/DeepLearning) |
+| App | [Application](https://github.com/yangzhiyong3508/Application) |
+| 固件 | [edog_project_docker](https://github.com/yangzhiyong3508/edog_project_docker) |
+
+<div align="center">
+
+📡 小带宽 · 低延迟 · 帧要新不要堆
+
+</div>
