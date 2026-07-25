@@ -92,12 +92,6 @@ python detect_from_rk3568.py   # DeepLearning 仓库
 
 ---
 
-## 🔒 安全
-
-仓库内 WiFi 仅为占位符。真实密码请只放本地，勿 push 到公开仓。
-
----
-
 ## 🔗 相关仓库
 
 | 端 | 链接 |
