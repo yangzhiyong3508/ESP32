@@ -1,6 +1,6 @@
 # EDOG ESP32-CAM 图传
 
-ESP32-CAM（**OV3660**）固件：本地 MJPEG 预览 + WebSocket 二进制 JPEG 推送到视觉 PC。
+ESP32-CAM（**OV3660**）固件：本地 MJPEG 预览 + WebSocket 二进制 JPEG 推送到视觉 PC（供 EDOG / 软通动力通晓 RK2206 整机跟随使用）。
 
 主仓库：[Edog_powered_by_rk2206](https://github.com/yangzhiyong3508/Edog_powered_by_rk2206)
 
