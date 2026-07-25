@@ -1,0 +1,24 @@
+# Arduino / ESP-IDF build
+build/
+.pio/
+.vscode/
+*.elf
+*.bin
+*.map
+sdkconfig.old
+dependencies.lock
+
+# Secrets / local wifi
+.env
+.env.*
+secrets.h
+wifi_secrets.h
+**/partitions.csv
+
+# OS / IDE
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.pem
+*.key
